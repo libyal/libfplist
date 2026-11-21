@@ -32,13 +32,14 @@ int LLVMFuzzerTestOneInput(
      const uint8_t *data,
      size_t size )
 {
+	libfplist_property_t *property         = NULL;
 	libfplist_property_list_t *property_list = NULL;
 
 	if( libfplist_property_list_initialize(
 	     &property_list,
 	     NULL ) != 1 )
 	{
-		goto on_error;
+		return( 0 );
 	}
 	if( libfplist_property_list_copy_from_byte_stream(
 	     property_list,
@@ -47,20 +48,37 @@ int LLVMFuzzerTestOneInput(
 	     NULL ) == 1 )
 	{
 		libfplist_property_list_has_plist_root_element(
-		 NULL,
-		 NULL );
-
-		libfplist_property_list_has_plist_root_element(
 		 property_list,
 		 NULL );
 
+		if( libfplist_property_list_get_root_property(
+		     property_list,
+		     &property,
+		     NULL ) == 1 )
+		{
+			/* Retrieves the root property with a non-NULL property
+			 * to exercise the value already set error branch
+			 */
+			libfplist_property_list_get_root_property(
+			 property_list,
+			 &property,
+			 NULL );
+			libfplist_property_free(
+			 &property,
+			 NULL );
+		}
+		property = NULL;
+
+		/* Note that a property list can only be parsed from a byte stream once
+		 * A second copy_from_byte_stream call exercises the
+		 * value already set error branch
+		 */
 		libfplist_property_list_copy_from_byte_stream(
 		 property_list,
 		 data,
 		 size,
 		 NULL );
 	}
-on_error:
 	libfplist_property_list_free(
 	 &property_list,
 	 NULL );
