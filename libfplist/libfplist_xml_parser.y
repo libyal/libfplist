@@ -61,17 +61,17 @@
 
 %union
 {
-        /* The numeric value
-         */
-        uint32_t numeric_value;
+	/* The numeric value
+	 */
+	uint32_t numeric_value;
 
-        /* The string value
-         */
+	/* The string value
+	 */
 	struct xml_plist_string_value
 	{
 		/* The string data
 		 */
-	        const char *data;
+		const char *data;
 
 		/* The string length
 		 */
@@ -441,8 +441,8 @@ int libfplist_xml_parser_parse_buffer(
      size_t buffer_size,
      libcerror_error_t **error )
 {
-	libfplist_xml_parser_state_t parser_state;
-	
+	libfplist_xml_parser_state_t parser_state = { 0 };
+
 	YY_BUFFER_STATE buffer_state = NULL;
 	static char *function        = "libfplist_xml_parser_parse_buffer";
 	int result                   = -1;

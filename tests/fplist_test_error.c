@@ -35,76 +35,351 @@
  * Returns 1 if successful or 0 if not
  */
 int fplist_test_error_free(
-     void )
+      void )
 {
-	/* Test invocation of function only
+	libfplist_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test invocation of function with a NULL error
 	 */
 	libfplist_error_free(
 	 NULL );
 
+	/* Test invocation of function with an error
+	 */
+	result = libfplist_property_list_initialize(
+	          NULL,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libfplist_error_free(
+	 &error );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libfplist_error_free(
+		 &error );
+	}
+	return( 0 );
 }
 
 /* Tests the libfplist_error_fprint function
  * Returns 1 if successful or 0 if not
  */
 int fplist_test_error_fprint(
-     void )
+      void )
 {
-	/* Test invocation of function only
+	libfplist_error_t *error = NULL;
+	int print_count          = 0;
+	int result               = 0;
+
+#if defined( HAVE_TMPFILE )
+	FILE *stream             = NULL;
+#endif
+
+	/* Test invocation of function with a NULL error
 	 */
-	libfplist_error_fprint(
-	 NULL,
-	 NULL );
+	print_count = libfplist_error_fprint(
+	               NULL,
+	               NULL );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "print_count",
+	 print_count,
+	 -1 );
+
+	/* Test invocation of function with an error
+	 */
+	result = libfplist_property_list_initialize(
+	        NULL,
+	        &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_TMPFILE )
+	stream = tmpfile();
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	print_count = libfplist_error_fprint(
+	               error,
+	               stream );
+
+	FPLIST_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	file_stream_close(
+	 stream );
+#endif /* defined( HAVE_TMPFILE ) */
+
+	libfplist_error_free(
+	 &error );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libfplist_error_free(
+		 &error );
+	}
+#if defined( HAVE_TMPFILE )
+	if( stream != NULL )
+	{
+		file_stream_close(
+		 stream );
+	}
+#endif
+	return( 0 );
 }
 
 /* Tests the libfplist_error_sprint function
  * Returns 1 if successful or 0 if not
  */
 int fplist_test_error_sprint(
-     void )
+      void )
 {
-	/* Test invocation of function only
+	char string[ 1024 ];
+
+	libfplist_error_t *error = NULL;
+	int print_count          = 0;
+	int result               = 0;
+
+	/* Test invocation of function with a NULL error
 	 */
-	libfplist_error_sprint(
-	 NULL,
-	 NULL,
+	print_count = libfplist_error_sprint(
+	               NULL,
+	               NULL,
+	               0 );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "print_count",
+	 print_count,
+	 -1 );
+
+	/* Test invocation of function with an error
+	 */
+	result = libfplist_property_list_initialize(
+	        NULL,
+	        &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	print_count = libfplist_error_sprint(
+	               error,
+	               string,
+	               1024 );
+
+	FPLIST_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
 	 0 );
 
+	libfplist_error_free(
+	 &error );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libfplist_error_free(
+		 &error );
+	}
+	return( 0 );
 }
 
 /* Tests the libfplist_error_backtrace_fprint function
  * Returns 1 if successful or 0 if not
  */
 int fplist_test_error_backtrace_fprint(
-     void )
+      void )
 {
-	/* Test invocation of function only
+	libfplist_error_t *error = NULL;
+	int print_count          = 0;
+	int result               = 0;
+
+#if defined( HAVE_TMPFILE )
+	FILE *stream             = NULL;
+#endif
+
+	/* Test invocation of function with a NULL error
 	 */
-	libfplist_error_backtrace_fprint(
-	 NULL,
-	 NULL );
+	print_count = libfplist_error_backtrace_fprint(
+	               NULL,
+	               NULL );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "print_count",
+	 print_count,
+	 -1 );
+
+	/* Test invocation of function with an error
+	 */
+	result = libfplist_property_list_initialize(
+	        NULL,
+	        &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_TMPFILE )
+	stream = tmpfile();
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	print_count = libfplist_error_backtrace_fprint(
+	               error,
+	               stream );
+
+	FPLIST_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	file_stream_close(
+	 stream );
+#endif /* defined( HAVE_TMPFILE ) */
+
+	libfplist_error_free(
+	 &error );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libfplist_error_free(
+		 &error );
+	}
+#if defined( HAVE_TMPFILE )
+	if( stream != NULL )
+	{
+		file_stream_close(
+		 stream );
+	}
+#endif
+	return( 0 );
 }
 
 /* Tests the libfplist_error_backtrace_sprint function
  * Returns 1 if successful or 0 if not
  */
 int fplist_test_error_backtrace_sprint(
-     void )
+      void )
 {
-	/* Test invocation of function only
+	char string[ 1024 ];
+
+	libfplist_error_t *error = NULL;
+	int print_count          = 0;
+	int result               = 0;
+
+	/* Test invocation of function with a NULL error
 	 */
-	libfplist_error_backtrace_sprint(
-	 NULL,
-	 NULL,
+	print_count = libfplist_error_backtrace_sprint(
+	               NULL,
+	               NULL,
+	               0 );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "print_count",
+	 print_count,
+	 -1 );
+
+	/* Test invocation of function with an error
+	 */
+	result = libfplist_property_list_initialize(
+	        NULL,
+	        &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	print_count = libfplist_error_backtrace_sprint(
+	               error,
+	               string,
+	               1024 );
+
+	FPLIST_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
 	 0 );
 
+	libfplist_error_free(
+	 &error );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libfplist_error_free(
+		 &error );
+	}
+	return( 0 );
 }
 
 /* The main program
@@ -147,4 +422,3 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 }
-

@@ -164,8 +164,8 @@ on_error:
  * Returns 1 if successful or -1 on error
  */
 int libfplist_property_free(
-    libfplist_property_t **property,
-    libcerror_error_t **error )
+     libfplist_property_t **property,
+     libcerror_error_t **error )
 {
 	libfplist_internal_property_t *internal_property = NULL;
 	static char *function                            = "libfplist_property_free";

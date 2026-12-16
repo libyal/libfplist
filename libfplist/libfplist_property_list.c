@@ -42,8 +42,8 @@ int libfplist_xml_parser_parse_buffer(
  * Returns 1 if successful or -1 on error
  */
 int libfplist_property_list_initialize(
-    libfplist_property_list_t **property_list,
-    libcerror_error_t **error )
+     libfplist_property_list_t **property_list,
+     libcerror_error_t **error )
 {
 	libfplist_internal_property_list_t *internal_property_list = NULL;
 	static char *function                                      = "libfplist_property_list_initialize";
@@ -118,8 +118,8 @@ on_error:
  * Returns 1 if successful or -1 on error
  */
 int libfplist_property_list_free(
-    libfplist_property_list_t **property_list,
-    libcerror_error_t **error )
+     libfplist_property_list_t **property_list,
+     libcerror_error_t **error )
 {
 	libfplist_internal_property_list_t *internal_property_list = NULL;
 	static char *function                                      = "libfplist_property_list_free";
@@ -625,6 +625,17 @@ int libfplist_property_list_set_root_tag(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid tag.",
+		 function );
+
+		return( -1 );
+	}
+	if( internal_property_list->root_tag != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid property list - root XML tag already set.",
 		 function );
 
 		return( -1 );

@@ -66,8 +66,8 @@ white_space             [\t ]+
 %%
 
 {white_space}*"<"{name} {
-        libfplist_xml_scanner_token_print(
-         "XML_TAG_OPEN_START" );
+	libfplist_xml_scanner_token_print(
+	 "XML_TAG_OPEN_START" );
 
 	BEGIN( XML_TAG );
 
@@ -80,72 +80,72 @@ white_space             [\t ]+
 			break;
 		}
 	}
-        libfplist_xml_scanner_lval.string_value.data   = &( libfplist_xml_scanner_text[ libfplist_xml_scanner_index ] );
-        libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng - libfplist_xml_scanner_index;
+	libfplist_xml_scanner_lval.string_value.data   = &( libfplist_xml_scanner_text[ libfplist_xml_scanner_index ] );
+	libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng - libfplist_xml_scanner_index;
 
 	return( XML_TAG_OPEN_START );
 }
 
 <XML_TAG>{name} {
-        libfplist_xml_scanner_token_print(
-         "XML_ATTRIBUTE_NAME" );
+	libfplist_xml_scanner_token_print(
+	 "XML_ATTRIBUTE_NAME" );
 
-        libfplist_xml_scanner_lval.string_value.data   = libfplist_xml_scanner_text;
-        libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng;
+	libfplist_xml_scanner_lval.string_value.data   = libfplist_xml_scanner_text;
+	libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng;
 
-        return( XML_ATTRIBUTE_NAME );
+	return( XML_ATTRIBUTE_NAME );
 }
 
 <XML_TAG>"=" {
-        libfplist_xml_scanner_token_print(
-         "XML_ATTRIBUTE_ASSIGN" );
+	libfplist_xml_scanner_token_print(
+	 "XML_ATTRIBUTE_ASSIGN" );
 
-        return( XML_ATTRIBUTE_ASSIGN );
+	return( XML_ATTRIBUTE_ASSIGN );
 }
 
 <XML_TAG>{xml_attribute_value} {
-        libfplist_xml_scanner_token_print(
-         "XML_ATTRIBUTE_VALUE" );
+	libfplist_xml_scanner_token_print(
+	 "XML_ATTRIBUTE_VALUE" );
 
-        libfplist_xml_scanner_lval.string_value.data   = &( libfplist_xml_scanner_text[ 1 ] );
-        libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng - 2;
+	libfplist_xml_scanner_lval.string_value.data   = &( libfplist_xml_scanner_text[ 1 ] );
+	libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng - 2;
 
-        return( XML_ATTRIBUTE_VALUE );
+	return( XML_ATTRIBUTE_VALUE );
 }
 
 <XML_TAG>"/>"{end_of_line}? {
-        libfplist_xml_scanner_token_print(
-         "XML_TAG_END_SINGLE" );
+	libfplist_xml_scanner_token_print(
+	 "XML_TAG_END_SINGLE" );
 
 	BEGIN( INITIAL );
 
-        return( XML_TAG_END_SINGLE );
+	return( XML_TAG_END_SINGLE );
 }
 
 <XML_TAG>">"{end_of_line}? {
-        libfplist_xml_scanner_token_print(
-         "XML_TAG_END" );
+	libfplist_xml_scanner_token_print(
+	 "XML_TAG_END" );
 
 	BEGIN( XML_CONTENT );
 
-        return( XML_TAG_END );
+	return( XML_TAG_END );
 }
 
 <XML_CONTENT>{xml_tag_content} {
-        libfplist_xml_scanner_token_print(
-         "XML_TAG_CONTENT" );
+	libfplist_xml_scanner_token_print(
+	 "XML_TAG_CONTENT" );
 
 	BEGIN( INITIAL );
 
-        libfplist_xml_scanner_lval.string_value.data   = libfplist_xml_scanner_text;
-        libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng;
+	libfplist_xml_scanner_lval.string_value.data   = libfplist_xml_scanner_text;
+	libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng;
 
-        return( XML_TAG_CONTENT );
+	return( XML_TAG_CONTENT );
 }
 
 {white_space}*"</"{name}">"{end_of_line}? {
-        libfplist_xml_scanner_token_print(
-         "XML_TAG_CLOSE" );
+	libfplist_xml_scanner_token_print(
+	 "XML_TAG_CLOSE" );
 
 	BEGIN( INITIAL );
 
@@ -165,29 +165,29 @@ white_space             [\t ]+
 			break;
 		}
 	}
-        libfplist_xml_scanner_lval.string_value.data   = &( libfplist_xml_scanner_text[ libfplist_xml_scanner_index ] );
-        libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng - libfplist_xml_scanner_index;
+	libfplist_xml_scanner_lval.string_value.data   = &( libfplist_xml_scanner_text[ libfplist_xml_scanner_index ] );
+	libfplist_xml_scanner_lval.string_value.length = (size_t) libfplist_xml_scanner_leng - libfplist_xml_scanner_index;
 
 	return( XML_TAG_CLOSE );
 }
 
 <INITIAL>"<?xml"[^>\x00-\x1f\x7f]{0,256}">"{end_of_line}? {
-        libfplist_xml_scanner_token_print(
-         "XML_PROLOGUE" );
+	libfplist_xml_scanner_token_print(
+	 "XML_PROLOGUE" );
 
 	return( XML_PROLOGUE );
 }
 
 <INITIAL>"<!--"([^-\x00-\x1f\x7f]|"-"[^-\x00-\x1f\x7f]){0,256}"-->"{end_of_line}? {
-        libfplist_xml_scanner_token_print(
-         "XML_COMMENT" );
+	libfplist_xml_scanner_token_print(
+	 "XML_COMMENT" );
 
 	return( XML_COMMENT );
 }
 
 <INITIAL>"<!DOCTYPE"[^>\x00-\x1f\x7f]{0,256}">"{end_of_line}? {
-        libfplist_xml_scanner_token_print(
-         "XML_DOCTYPE" );
+	libfplist_xml_scanner_token_print(
+	 "XML_DOCTYPE" );
 
 	return( XML_DOCTYPE );
 }
@@ -197,8 +197,8 @@ white_space             [\t ]+
 {white_space} ;
 
 . {
-        libfplist_xml_scanner_token_print(
-         "XML_UNDEFINED" );
+	libfplist_xml_scanner_token_print(
+	 "XML_UNDEFINED" );
 
 	return( XML_UNDEFINED );
 }
@@ -243,9 +243,9 @@ void libfplist_xml_scanner_error(
 	if( libfplist_xml_scanner_suppress_error == 0 )
 	{
 	        fprintf(
-        	 stderr,
+		 stderr,
 	         "%s at token: %s (offset: %" PRIzd " size: %" PRIzd ")\n",
-        	 error_string,
+		 error_string,
 	         libfplist_xml_scanner_text,
 	         libfplist_xml_scanner_buffer_offset - (size_t) libfplist_xml_scanner_leng,
 	         (size_t) libfplist_xml_scanner_leng );

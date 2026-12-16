@@ -39,17 +39,17 @@ typedef struct fplist_test_xml_tag_value_type_test fplist_test_xml_tag_value_typ
 
 struct fplist_test_xml_tag_value_type_test
 {
-        /* The value type
-         */
-        int value_type;
+	/* The value type
+	 */
+	int value_type;
 
-        /* The XML tag name
-         */
-        const char *tag_name;
+	/* The XML tag name
+	 */
+	const char *tag_name;
 
-        /* The XML tag name length
-         */
-        size_t tag_name_length;
+	/* The XML tag name length
+	 */
+	size_t tag_name_length;
 };
 
 #if defined( __GNUC__ ) && !defined( LIBFPLIST_DLL_IMPORT )
@@ -975,6 +975,11 @@ int fplist_test_xml_tag_append_attribute(
 	libfplist_xml_tag_t *xml_tag = NULL;
 	int result                   = 0;
 
+#if defined( HAVE_FPLIST_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 5;
+	int test_number                 = 0;
+#endif /* defined( HAVE_FPLIST_TEST_MEMORY ) */
+
 	/* Initialize test
 	 */
 	result = libfplist_xml_tag_initialize(
@@ -1057,7 +1062,44 @@ int fplist_test_xml_tag_append_attribute(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test libcdata_array_append_entry failing */
+#if defined( HAVE_FPLIST_TEST_MEMORY )
+
+	/* Test libfplist_xml_tag_append_attribute with malloc failing
+	 */
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fplist_test_malloc_attempts_before_fail = test_number;
+
+		result = libfplist_xml_tag_append_attribute(
+		          xml_tag,
+		          (uint8_t *) "name2",
+		          5,
+		          (uint8_t *) "value2",
+		          6,
+		          &error );
+
+		if( fplist_test_malloc_attempts_before_fail != -1 )
+		{
+			fplist_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FPLIST_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FPLIST_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FPLIST_TEST_MEMORY ) */
 
 	/* Clean up
 	 */
@@ -1106,6 +1148,11 @@ int fplist_test_xml_tag_append_element(
 	libfplist_xml_tag_t *element_tag2 = NULL;
 	libfplist_xml_tag_t *xml_tag      = NULL;
 	int result                        = 0;
+
+#if defined( HAVE_FPLIST_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 5;
+	int test_number                 = 0;
+#endif /* defined( HAVE_FPLIST_TEST_MEMORY ) */
 
 	/* Initialize test
 	 */
@@ -1220,7 +1267,52 @@ int fplist_test_xml_tag_append_element(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test libcdata_array_append_entry failing */
+#if defined( HAVE_FPLIST_TEST_MEMORY )
+
+	/* Test libfplist_xml_tag_append_element with malloc failing
+	 */
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fplist_test_malloc_attempts_before_fail = test_number;
+
+		result = libfplist_xml_tag_append_element(
+		          xml_tag,
+		          element_tag2,
+		          &error );
+
+		if( fplist_test_malloc_attempts_before_fail != -1 )
+		{
+			fplist_test_malloc_attempts_before_fail = -1;
+
+			if( error != NULL )
+			{
+				libcerror_error_free(
+				 &error );
+			}
+			/* The element tag might have been appended to the XML tag and is
+			 * owned by it, set the local pointer to NULL to prevent it from
+			 * being freed twice
+			 */
+			element_tag2 = NULL;
+		}
+		else
+		{
+			FPLIST_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FPLIST_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FPLIST_TEST_MEMORY ) */
 
 	/* Clean up
 	 */

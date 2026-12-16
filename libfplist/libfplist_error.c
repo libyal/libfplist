@@ -77,7 +77,7 @@ int libfplist_error_sprint(
  */
 int libfplist_error_backtrace_fprint(
      libfplist_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 
