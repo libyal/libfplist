@@ -22,6 +22,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <stdio.h>
 #include <stdlib.h>
 
 /* Note that some of the OSS-Fuzz engines use C++
@@ -39,6 +40,71 @@ extern "C" {
 #define FUZZER_LOOKUP_STRING_LIMIT      128
 #define FUZZER_MAX_DEPTH                8
 #define FUZZER_PROPERTY_LIMIT           64
+#define FUZZER_STRING_SIZE              1024
+
+/* Consumes an error by printing it to a string and to a stream and freeing it
+ * This exercises the error functions of the library
+ */
+void fuzzer_error_consume(
+      libfplist_error_t **error )
+{
+	char string[ FUZZER_STRING_SIZE ];
+	FILE *stream                                        = NULL;
+	int print_count                                   = 0;
+
+	if( ( error == NULL )
+	 || ( *error == NULL ) )
+	{
+		return;
+	}
+	print_count = libfplist_error_sprint(
+	              *error,
+	              string,
+	              sizeof( string ) );
+
+	if( print_count == -1 )
+	{
+		/* No action required
+		 */
+	}
+	print_count = libfplist_error_backtrace_sprint(
+	              *error,
+	              string,
+	              sizeof( string ) );
+
+	if( print_count == -1 )
+	{
+		/* No action required
+		 */
+	}
+	stream = fopen( "/dev/null", "w" );
+
+	if( stream != NULL )
+	{
+		print_count = libfplist_error_fprint(
+		              *error,
+		              stream );
+
+		if( print_count == -1 )
+		{
+			/* No action required
+			 */
+		}
+		print_count = libfplist_error_backtrace_fprint(
+		              *error,
+		              stream );
+
+		if( print_count == -1 )
+		{
+			/* No action required
+			 */
+		}
+		fclose(
+		       stream );
+	}
+	libfplist_error_free(
+	    error );
+}
 
 typedef struct fuzzer_key_name fuzzer_key_name_t;
 
@@ -151,6 +217,7 @@ int property_decode_fuzzer(
 {
 	fuzzer_key_name_t fuzzer_key_name;
 	uint8_t uuid_byte_stream[ 16 ];
+	uint8_t uuid_byte_stream_small[ 4 ];
 
 	libfplist_property_t *array_entry  = NULL;
 	libfplist_property_t *sub_property = NULL;
@@ -213,6 +280,27 @@ int property_decode_fuzzer(
 				{
 					value_byte ^= value_data[ 0 ];
 				}
+				/* Retrieves the value (binary) data with a buffer
+				 * that is too small to exercise the value too small
+				 * error branch
+				 */
+				if( data_size > 1 )
+				{
+					libfplist_property_get_value_data(
+					 property,
+					 value_data,
+					 data_size - 1,
+					 NULL );
+				}
+				/* Retrieves the value (binary) data with a buffer
+				 * size of 0 to exercise the error branch
+				 */
+				libfplist_property_get_value_data(
+				 property,
+				 value_data,
+				 0,
+				 NULL );
+
 				free(
 				 value_data );
 
@@ -264,6 +352,14 @@ int property_decode_fuzzer(
 	{
 		value_byte ^= uuid_byte_stream[ 0 ];
 	}
+	/* Copies an UUID (GUID) string value to a byte stream that is
+	 * too small to exercise the value too small error branch
+	 */
+	libfplist_property_value_uuid_string_copy_to_byte_stream(
+	 property,
+	 uuid_byte_stream_small,
+	 sizeof( uuid_byte_stream_small ),
+	 NULL );
 	/* Retrieves the array entries
 	 */
 	if( libfplist_property_get_array_number_of_entries(
@@ -405,6 +501,17 @@ int property_decode_fuzzer(
 	}
 	sub_property = NULL;
 
+	/* Retrieves a sub property with a NULL name to exercise the
+	 * invalid argument error branch
+	 */
+	libfplist_property_get_sub_property_by_utf8_name(
+	 property,
+	 NULL,
+	 0,
+	 &sub_property,
+	 NULL );
+	sub_property = NULL;
+
 	/* Use the decoded values as a sink to keep them live
 	 */
 	if( value_byte == 0 )
@@ -419,26 +526,37 @@ int LLVMFuzzerTestOneInput(
      const uint8_t *data,
      size_t size )
 {
-	libfplist_property_t *property           = NULL;
+	libfplist_error_t *error                  = NULL;
+	libfplist_property_t *property            = NULL;
 	libfplist_property_list_t *property_list = NULL;
-	int property_count                       = 0;
+	int property_count                         = 0;
 
 	if( libfplist_property_list_initialize(
 	     &property_list,
-	     NULL ) != 1 )
+	     &error ) != 1 )
 	{
+		fuzzer_error_consume(
+		 &error );
+
 		return( 0 );
 	}
 	if( libfplist_property_list_copy_from_byte_stream(
 	     property_list,
 	     data,
 	     size,
-	     NULL ) == 1 )
+	     &error ) == 1 )
 	{
+		if( libfplist_property_list_has_plist_root_element(
+		     property_list,
+		     &error ) == -1 )
+		{
+			fuzzer_error_consume(
+			 &error );
+		}
 		if( libfplist_property_list_get_root_property(
 		     property_list,
 		     &property,
-		     NULL ) == 1 )
+		     &error ) == 1 )
 		{
 			/* Decodes the root property and its sub properties,
 			 * array entries and values using the typed accessors
@@ -451,13 +569,37 @@ int LLVMFuzzerTestOneInput(
 			 &property_count );
 			libfplist_property_free(
 			 &property,
-			 NULL );
+			 &error );
+
+			fuzzer_error_consume(
+			 &error );
 		}
 		property = NULL;
+
+		/* Note that a property list can only be parsed from a byte stream once
+		 * A second copy_from_byte_stream call exercises the
+		 * value already set error branch
+		 */
+		libfplist_property_list_copy_from_byte_stream(
+		 property_list,
+		 data,
+		 size,
+		 &error );
+
+		fuzzer_error_consume(
+		 &error );
+	}
+	else
+	{
+		fuzzer_error_consume(
+		 &error );
 	}
 	libfplist_property_list_free(
 	 &property_list,
-	 NULL );
+	 &error );
+
+	fuzzer_error_consume(
+	 &error );
 
 	return( 0 );
 }

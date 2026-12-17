@@ -1,0 +1,41 @@
+#
+# libFuzzer dictionary for the libfplist XML property list fuzz targets
+#
+# The tokens below correspond to the XML elements, constructs and character
+# sequences that the library scans and parses. They help the fuzzer to
+# quickly reach the deeper states of the XML grammar.
+#
+"<?xml"
+"version="
+"<!DOCTYPE"
+"<plist"
+"</plist>"
+"<dict"
+"</dict>"
+"<key>"
+"</key>"
+"<array>"
+"</array>"
+"<string>"
+"</string>"
+"<integer>"
+"</integer>"
+"<real>"
+"</real>"
+"<data>"
+"</data>"
+"<date>"
+"</date>"
+"<true/>"
+"</true>"
+"<false/>"
+"</false>"
+"<text>"
+"</text>"
+"&#"
+"&#x"
+";"
+"/>"
+">"
+"<"
+"="

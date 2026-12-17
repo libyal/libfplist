@@ -28,6 +28,9 @@ DISTCLEANFILES = \
 	Makefile \
 	Makefile.in
 
+EXTRA_DIST = \
+	libfplist.dict
+
 splint-local:
 	@echo "Running splint on property_fuzzer ..."
 	-splint -preproc -redef $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(property_fuzzer_SOURCES)
