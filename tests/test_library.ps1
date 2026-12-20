@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "error property property_list support xml_attribute xml_parser xml_tag"
+$LibraryTests = "error property property_list support xml_attribute xml_parser xml_scanner xml_tag"
 $LibraryTestsWithInput = ""
 $OptionSets = "" -split " "
 

@@ -5,6 +5,7 @@ MSVSCPP_FILES = \
 	fplist_test_support/fplist_test_support.vcproj \
 	fplist_test_xml_attribute/fplist_test_xml_attribute.vcproj \
 	fplist_test_xml_parser/fplist_test_xml_parser.vcproj \
+	fplist_test_xml_scanner/fplist_test_xml_scanner.vcproj \
 	fplist_test_xml_tag/fplist_test_xml_tag.vcproj \
 	libcdata/libcdata.vcproj \
 	libcerror/libcerror.vcproj \

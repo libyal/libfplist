@@ -138,6 +138,24 @@ uint8_t fplist_test_property_list_data2[ 1019 ] = {
 	0x0a, 0x09, 0x3c, 0x2f, 0x64, 0x69, 0x63, 0x74, 0x3e, 0x0a, 0x3c, 0x2f, 0x64, 0x69, 0x63, 0x74,
 	0x3e, 0x0a, 0x3c, 0x2f, 0x70, 0x6c, 0x69, 0x73, 0x74, 0x3e, 0x0a };
 
+uint8_t fplist_test_property_list_data3[ 29 ] = {
+	0x3c, 0x70, 0x6c, 0x69, 0x73, 0x74, 0x3e, 0x3c, 0x64, 0x69, 0x63, 0x74, 0x3e, 0x3c, 0x2f,
+	0x64, 0x69, 0x63, 0x74, 0x3e, 0x3c, 0x2f, 0x70, 0x6c, 0x69, 0x73, 0x74, 0x3e, 0x00 };
+
+uint8_t fplist_test_property_list_data4[ 21 ] = {
+	0x3c, 0x70, 0x6c, 0x69, 0x73, 0x74, 0x3e, 0x3c, 0x64, 0x69, 0x63, 0x74, 0x3e, 0x3c, 0x2f,
+	0x70, 0x6c, 0x69, 0x73, 0x74, 0x3e };
+
+uint8_t fplist_test_property_list_data5[ 13 ] = {
+	0x3c, 0x64, 0x69, 0x63, 0x74, 0x3e, 0x3c, 0x2f, 0x64, 0x69, 0x63, 0x74, 0x3e };
+
+uint8_t fplist_test_property_list_data6[ 47 ] = {
+	0x3c, 0x70, 0x6c, 0x69, 0x73, 0x74, 0x3e, 0x3c, 0x74, 0x65, 0x78, 0x74, 0x3e, 0x78, 0x3c,
+	0x2f, 0x74, 0x65, 0x78, 0x74, 0x3e, 0x3c, 0x73, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x3e, 0x79,
+	0x3c, 0x2f, 0x73, 0x74, 0x72, 0x69, 0x6e, 0x67, 0x3e, 0x3c, 0x2f, 0x70, 0x6c, 0x69, 0x73,
+	0x74, 0x3e };
+
+
 /* Tests the libfplist_property_list_initialize function
  * Returns 1 if successful or 0 if not
  */
@@ -380,6 +398,16 @@ int fplist_test_property_list_copy_from_byte_stream(
 	libcerror_error_t *error                 = NULL;
 	libfplist_property_list_t *property_list = NULL;
 	int result                               = 0;
+#if defined( HAVE_FPLIST_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 1;
+	int number_of_memcpy_fail_tests = 1;
+	int test_number                 = 0;
+#endif /* defined( HAVE_FPLIST_TEST_MEMORY ) */
+
+
+#if defined( __GNUC__ ) && !defined( LIBFPLIST_DLL_IMPORT )
+	libfplist_xml_tag_t *tag                 = NULL;
+#endif /* defined( __GNUC__ ) && !defined( LIBFPLIST_DLL_IMPORT ) */
 
 	/* Initialize test
 	 */
@@ -416,6 +444,26 @@ int fplist_test_property_list_copy_from_byte_stream(
 	FPLIST_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test copy from byte stream with dict XML tag already set
+	 */
+	result = libfplist_property_list_copy_from_byte_stream(
+	          property_list,
+	          (uint8_t *) fplist_test_property_list_data1,
+	          556,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */
@@ -573,6 +621,436 @@ int fplist_test_property_list_copy_from_byte_stream(
 	 "error",
 	 error );
 
+#if defined( __GNUC__ ) && !defined( LIBFPLIST_DLL_IMPORT )
+
+	/* Initialize test
+	 */
+	result = libfplist_property_list_initialize(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test copy from byte stream with root XML tag already set
+	 */
+	result = libfplist_xml_tag_initialize(
+	          &tag,
+	          (uint8_t *) "tag",
+	          3,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "tag",
+	 tag );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfplist_property_list_set_root_tag(
+	          property_list,
+	          tag,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test copy from byte stream
+	 */
+	result = libfplist_property_list_copy_from_byte_stream(
+	          property_list,
+	          (uint8_t *) fplist_test_property_list_data1,
+	          556,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfplist_property_list_free(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFPLIST_DLL_IMPORT ) */
+
+	/* Initialize test
+	 */
+	result = libfplist_property_list_initialize(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test copy from byte stream
+	 */
+	result = libfplist_property_list_copy_from_byte_stream(
+	          property_list,
+	          (uint8_t *) fplist_test_property_list_data3,
+	          sizeof( fplist_test_property_list_data3 ),
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libfplist_property_list_free(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Initialize test
+	 */
+	result = libfplist_property_list_initialize(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test copy from byte stream
+	 */
+	result = libfplist_property_list_copy_from_byte_stream(
+	          property_list,
+	          (uint8_t *) fplist_test_property_list_data4,
+	          sizeof( fplist_test_property_list_data4 ),
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfplist_property_list_free(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Initialize test
+	 */
+	result = libfplist_property_list_initialize(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test copy from byte stream
+	 */
+	result = libfplist_property_list_copy_from_byte_stream(
+	          property_list,
+	          (uint8_t *) fplist_test_property_list_data5,
+	          sizeof( fplist_test_property_list_data5 ),
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libfplist_property_list_free(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Initialize test
+	 */
+	result = libfplist_property_list_initialize(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test copy from byte stream
+	 */
+	result = libfplist_property_list_copy_from_byte_stream(
+	          property_list,
+	          (uint8_t *) fplist_test_property_list_data6,
+	          sizeof( fplist_test_property_list_data6 ),
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libfplist_property_list_free(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_FPLIST_TEST_MEMORY )
+
+	/* Initialize test
+	 */
+	result = libfplist_property_list_initialize(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfplist_property_list_copy_from_byte_stream with malloc failing
+		 */
+		fplist_test_malloc_attempts_before_fail = test_number;
+
+		result = libfplist_property_list_copy_from_byte_stream(
+		          property_list,
+		          (uint8_t *) fplist_test_property_list_data1,
+		          556,
+		          &error );
+
+		if( fplist_test_malloc_attempts_before_fail != -1 )
+		{
+			fplist_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FPLIST_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FPLIST_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfplist_property_list_copy_from_byte_stream with memcpy failing
+		 */
+		fplist_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfplist_property_list_copy_from_byte_stream(
+		          property_list,
+		          (uint8_t *) fplist_test_property_list_data1,
+		          556,
+		          &error );
+
+		if( fplist_test_memcpy_attempts_before_fail != -1 )
+		{
+			fplist_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FPLIST_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FPLIST_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+
+	/* Clean up
+	 */
+	result = libfplist_property_list_free(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_FPLIST_TEST_MEMORY ) */
+
 	return( 1 );
 
 on_error:
@@ -671,6 +1149,74 @@ int fplist_test_property_list_has_plist_root_element(
 	 "error",
 	 error );
 
+	/* Initialize test
+	 */
+	result = libfplist_property_list_initialize(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfplist_property_list_copy_from_byte_stream(
+	          property_list,
+	          (uint8_t *) fplist_test_property_list_data1,
+	          556,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfplist_property_list_has_plist_root_element(
+	          property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libfplist_property_list_free(
+	          &property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "property_list",
+	 property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -694,9 +1240,15 @@ on_error:
 int fplist_test_property_list_get_root_property(
      libfplist_property_list_t *property_list )
 {
-	libcerror_error_t *error            = NULL;
-	libfplist_property_t *root_property = NULL;
-	int result                          = 0;
+	libcerror_error_t *error                      = NULL;
+	libfplist_property_list_t *test_property_list = NULL;
+	libfplist_property_t *root_property           = NULL;
+	int result                                    = 0;
+#if defined( HAVE_FPLIST_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 1;
+	int test_number                 = 0;
+#endif /* defined( HAVE_FPLIST_TEST_MEMORY ) */
+
 
 	/* Test regular cases
 	 */
@@ -778,6 +1330,124 @@ int fplist_test_property_list_get_root_property(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test error cases
+	 */
+	root_property = (libfplist_property_t *) 0x12345678UL;
+
+	result = libfplist_property_list_get_root_property(
+	          property_list,
+	          &root_property,
+	          &error );
+
+	root_property = NULL;
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Initialize test
+	 */
+	result = libfplist_property_list_initialize(
+	          &test_property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NOT_NULL(
+	 "test_property_list",
+	 test_property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with missing dict XML tag
+	 */
+	result = libfplist_property_list_get_root_property(
+	          test_property_list,
+	          &root_property,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "root_property",
+	 root_property );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libfplist_property_list_free(
+	          &test_property_list,
+	          &error );
+
+	FPLIST_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "test_property_list",
+	 test_property_list );
+
+	FPLIST_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_FPLIST_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfplist_property_list_get_root_property with malloc failing
+		 */
+		fplist_test_malloc_attempts_before_fail = test_number;
+
+		result = libfplist_property_list_get_root_property(
+		          property_list,
+		          &root_property,
+		          &error );
+
+		if( fplist_test_malloc_attempts_before_fail != -1 )
+		{
+			fplist_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FPLIST_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FPLIST_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+
+#endif /* defined( HAVE_FPLIST_TEST_MEMORY ) */
 
 	return( 1 );
 

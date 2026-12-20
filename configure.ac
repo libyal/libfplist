@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libfplist],
-  [20261216],
+  [20261218],
   [https://github.com/libyal/libfplist/issues])
 
 AC_CONFIG_SRCDIR(

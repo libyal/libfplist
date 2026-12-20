@@ -22,6 +22,7 @@ check_PROGRAMS = \
 	fplist_test_support \
 	fplist_test_xml_attribute \
 	fplist_test_xml_parser \
+	fplist_test_xml_scanner \
 	fplist_test_xml_tag
 
 fplist_test_error_SOURCES = \
@@ -86,6 +87,17 @@ fplist_test_xml_parser_SOURCES = \
 	fplist_test_xml_parser.c
 
 fplist_test_xml_parser_LDADD = \
+	../libfplist/libfplist.la \
+	@LIBCERROR_LIBADD@
+
+fplist_test_xml_scanner_SOURCES = \
+	fplist_test_libcerror.h \
+	fplist_test_libfplist.h \
+	fplist_test_macros.h \
+	fplist_test_unused.h \
+	fplist_test_xml_scanner.c
+
+fplist_test_xml_scanner_LDADD = \
 	../libfplist/libfplist.la \
 	@LIBCERROR_LIBADD@
 
