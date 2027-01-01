@@ -31,10 +31,20 @@ extern "C" {
 
 #include "ossfuzz_libfplist.h"
 
+/* The deprecated declarations are ignored
+ * so that the deprecated functions can be exercised
+ */
+#if defined( __clang__ )
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined( __GNUC__ )
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+
 /* Limits on the traversal and buffer sizes to bound the time a single input takes
  */
 #define FUZZER_ARRAY_ENTRY_LIMIT        8
-#define FUZZER_DATA_SIZE_LIMIT          ( (size_t) 0x00100000 )
 #define FUZZER_DICTIONARY_ENTRY_LIMIT   8
 #define FUZZER_KEY_NAME_LENGTH_LIMIT    128
 #define FUZZER_LOOKUP_STRING_LIMIT      128
@@ -42,15 +52,18 @@ extern "C" {
 #define FUZZER_PROPERTY_LIMIT           64
 #define FUZZER_STRING_SIZE              1024
 
-/* Consumes an error by printing it to a string and to a stream and freeing it
- * This exercises the error functions of the library
+/* The maximum size of a string allocated based on an untrusted size getter
  */
-void fuzzer_error_consume(
+static const size_t max_string_size = 8 * 1024 * 1024;
+
+/* Exercises the error functions
+ */
+void property_fuzzer_exercise_error(
       libfplist_error_t **error )
 {
 	char string[ FUZZER_STRING_SIZE ];
 	FILE *stream                                        = NULL;
-	int print_count                                   = 0;
+	int print_count                                       = 0;
 
 	if( ( error == NULL )
 	 || ( *error == NULL ) )
@@ -104,6 +117,168 @@ void fuzzer_error_consume(
 	}
 	libfplist_error_free(
 	    error );
+}
+
+/* The fuzzer support tested flag
+ */
+static int fuzzer_support_tested = 0;
+
+/* Exercises the library support and error functions once
+ */
+void property_fuzzer_exercise_support(
+      void )
+{
+	libfplist_error_t *error                         = NULL;
+	libfplist_property_list_t *invalid_property_list = NULL;
+
+	if( fuzzer_support_tested != 0 )
+	{
+		return;
+	}
+	fuzzer_support_tested = 1;
+
+	/* Test the library support function once
+	 */
+	libfplist_get_version();
+
+	/* Test the error functions using errors triggered by invalid values
+	 * note that the invalid value error branches of the public functions
+	 * cannot be triggered by the fuzz data
+	 */
+	if( libfplist_property_list_initialize(
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	/* Test the value already set error branch
+	 */
+	invalid_property_list = (libfplist_property_list_t *) 0x12345678UL;
+
+	if( libfplist_property_list_initialize(
+	     &invalid_property_list,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_list_free(
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_list_copy_from_byte_stream(
+	     NULL,
+	     NULL,
+	     0,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_list_has_plist_root_element(
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_list_get_root_property(
+	     NULL,
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_free(
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_get_value_type(
+	     NULL,
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_get_value_data_size(
+	     NULL,
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_get_value_data(
+	     NULL,
+	     NULL,
+	     0,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_get_value_integer(
+	     NULL,
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_get_value_string(
+	     NULL,
+	     NULL,
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_value_uuid_string_copy_to_byte_stream(
+	     NULL,
+	     NULL,
+	     0,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_get_array_number_of_entries(
+	     NULL,
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_get_array_entry_by_index(
+	     NULL,
+	     0,
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
+	if( libfplist_property_get_sub_property_by_utf8_name(
+	     NULL,
+	     NULL,
+	     0,
+	     NULL,
+	     &error ) != 1 )
+	{
+		property_fuzzer_exercise_error(
+		 &error );
+	}
 }
 
 typedef struct fuzzer_key_name fuzzer_key_name_t;
@@ -208,7 +383,7 @@ int fuzzer_key_name_get(
  * using the typed accessors
  * Returns 1 if successful, 0 when the traversal is bounded or -1 on error
  */
-int property_decode_fuzzer(
+int property_fuzzer_exercise_property(
      const uint8_t *data,
      size_t size,
      int depth,
@@ -229,8 +404,9 @@ int property_decode_fuzzer(
 	size_t string_size                 = 0;
 	uint64_t value_64bit               = 0;
 	uint8_t value_byte                 = 0;
-	int number_of_entries              = 0;
 	int entry_index                    = 0;
+	int number_of_entries              = 0;
+	int number_of_entries_to_decode     = 0;
 	int number_of_key_names            = 0;
 	int value_type                     = 0;
 
@@ -266,7 +442,7 @@ int property_decode_fuzzer(
 	     NULL ) == 1 )
 	{
 		if( ( data_size > 0 )
-		 && ( data_size <= FUZZER_DATA_SIZE_LIMIT ) )
+		 && ( data_size < max_string_size ) )
 		{
 			value_data = (uint8_t *) malloc( data_size );
 
@@ -368,7 +544,7 @@ int property_decode_fuzzer(
 	     NULL ) == 1
 	   && ( number_of_entries > 0 ) )
 	{
-		int number_of_entries_to_decode = number_of_entries;
+		number_of_entries_to_decode = number_of_entries;
 
 		if( number_of_entries_to_decode > FUZZER_ARRAY_ENTRY_LIMIT )
 		{
@@ -393,7 +569,7 @@ int property_decode_fuzzer(
 				 entry_index,
 				 &array_entry,
 				 NULL );
-				property_decode_fuzzer(
+				property_fuzzer_exercise_property(
 				 data,
 				 size,
 				 depth + 1,
@@ -465,7 +641,7 @@ int property_decode_fuzzer(
 			 fuzzer_key_name.name_length,
 			 &sub_property,
 			 NULL );
-			property_decode_fuzzer(
+			property_fuzzer_exercise_property(
 			 data,
 			 size,
 			 depth + 1,
@@ -531,11 +707,13 @@ int LLVMFuzzerTestOneInput(
 	libfplist_property_list_t *property_list = NULL;
 	int property_count                         = 0;
 
+	property_fuzzer_exercise_support();
+
 	if( libfplist_property_list_initialize(
 	     &property_list,
 	     &error ) != 1 )
 	{
-		fuzzer_error_consume(
+		property_fuzzer_exercise_error(
 		 &error );
 
 		return( 0 );
@@ -550,7 +728,7 @@ int LLVMFuzzerTestOneInput(
 		     property_list,
 		     &error ) == -1 )
 		{
-			fuzzer_error_consume(
+			property_fuzzer_exercise_error(
 			 &error );
 		}
 		if( libfplist_property_list_get_root_property(
@@ -561,7 +739,7 @@ int LLVMFuzzerTestOneInput(
 			/* Decodes the root property and its sub properties,
 			 * array entries and values using the typed accessors
 			 */
-			property_decode_fuzzer(
+			property_fuzzer_exercise_property(
 			 data,
 			 size,
 			 0,
@@ -571,7 +749,7 @@ int LLVMFuzzerTestOneInput(
 			 &property,
 			 &error );
 
-			fuzzer_error_consume(
+			property_fuzzer_exercise_error(
 			 &error );
 		}
 		property = NULL;
@@ -586,22 +764,28 @@ int LLVMFuzzerTestOneInput(
 		 size,
 		 &error );
 
-		fuzzer_error_consume(
+		property_fuzzer_exercise_error(
 		 &error );
 	}
 	else
 	{
-		fuzzer_error_consume(
+		property_fuzzer_exercise_error(
 		 &error );
 	}
 	libfplist_property_list_free(
 	 &property_list,
 	 &error );
 
-	fuzzer_error_consume(
+	property_fuzzer_exercise_error(
 	 &error );
 
 	return( 0 );
 }
+
+#if defined( __clang__ )
+#pragma clang diagnostic pop
+#elif defined( __GNUC__ )
+#pragma GCC diagnostic pop
+#endif
 
 } /* extern "C" */
