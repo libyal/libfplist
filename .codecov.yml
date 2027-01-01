@@ -14,6 +14,6 @@ coverage:
     - "libfguid/*"
     - "libfvalue/*"
     - "libuna/*"
-    - "libfplist/libfplist_xml_scanner.c"
     - "libfplist/libfplist_xml_parser.[ch]"
+    - "libfplist/libfplist_xml_scanner.c"
     - "tests/*"
